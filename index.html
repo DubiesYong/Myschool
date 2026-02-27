@@ -1,0 +1,130 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Attendance System</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: #cfd2d6;
+        text-align: center;
+        padding-top: 80px;
+      }
+
+      .page {
+        display: none;
+      }
+
+      input {
+        padding: 10px;
+        margin: 10px;
+        width: 200px;
+      }
+
+      button {
+        padding: 8px 15px;
+        cursor: pointer;
+      }
+
+      .student {
+        margin: 10px;
+        font-size: 18px;
+      }
+
+      .status-btn {
+        font-size: 18px;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page">
+      <h2>Student Login</h2>
+      <input type="number" id="userID" placeholder="User ID" />
+      <br />
+      <input type="password" id="password" placeholder="Password" />
+      <br />
+      <button onclick="login()">Log In</button>
+      <p id="error" style="color: red"></p>
+    </div>
+
+    <!-- ATTENDANCE PAGE -->
+    <div id="attendancePage" class="page">
+      <h2>Class Attendance</h2>
+      <div id="studentList"></div>
+      <br />
+      <button onclick="logout()">Log Out</button>
+    </div>
+
+    <script>
+      document.getElementById("loginPage").style.display = "block";
+
+      const defaultStudents = {
+        2022142: { name: "Dubies Yong", pass: "dubies5C", hadir: true },
+        2022132: { name: "Boba Hijau", pass: "bobahijau132", hadir: true },
+        2022121: { name: "Boba Biru", pass: "bobabiru121", hadir: true },
+        2025141: { name: "Rafael Yong", pass: "rafael2B", hadir: true },
+      };
+
+      // Ambil dari localStorage kalau ada
+      let students =
+        JSON.parse(localStorage.getItem("students")) || defaultStudents;
+
+      function saveData() {
+        localStorage.setItem("students", JSON.stringify(students));
+      }
+
+      function login() {
+        let id = document.getElementById("userID").value;
+        let pass = document.getElementById("password").value;
+
+        if (students[id] && students[id].pass === pass) {
+          document.getElementById("loginPage").style.display = "none";
+          document.getElementById("attendancePage").style.display = "block";
+          loadStudents();
+        } else {
+          document.getElementById("error").innerText = "Wrong ID or Password!";
+        }
+      }
+
+      function loadStudents() {
+        let list = document.getElementById("studentList");
+        list.innerHTML = "";
+
+        for (let id in students) {
+          let student = students[id];
+          let statusIcon = student.hadir ? "✅" : "❌";
+
+          let div = document.createElement("div");
+          div.className = "student";
+
+          div.innerHTML = `
+            ${student.name}
+            <button class="status-btn" onclick="toggleStatus('${id}')">
+                ${statusIcon}
+            </button>
+        `;
+
+          list.appendChild(div);
+        }
+      }
+
+      function toggleStatus(id) {
+        students[id].hadir = !students[id].hadir;
+        saveData(); // simpan dalam storage
+        loadStudents();
+      }
+
+      function logout() {
+        document.getElementById("attendancePage").style.display = "none";
+        document.getElementById("loginPage").style.display = "block";
+      }
+    </script>
+  </body>
+</html>
